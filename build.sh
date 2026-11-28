@@ -3,7 +3,7 @@ set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo=https://github.com/zerox80/mullvadvpn-app.git
-ref=android-pause-vpn
+ref=main
 ref_set=false
 source_dir=
 output_dir="$root/artifacts"

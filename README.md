@@ -2,13 +2,13 @@
 
 Ein eigener Docker-Builder für die Mullvad-Android-App und kompatible Forks mit
 Kotlin/Gradle und Rust. Standardmäßig baut er den aktuellen Stand von
-`zerox80/mullvadvpn-app`, Branch `android-pause-vpn`, als `ossProdRelease` für ARM64
+`zerox80/mullvadvpn-app`, Branch `main`, als `ossProdRelease` für ARM64
 (z. B. Google Pixel 9a). Ein exakter Commit lässt sich ebenfalls angeben.
 
 ## Enthalten
 
 - Zum Quellcode passende Mullvad-Toolchain, per Image-Digest festgelegt.
-- Java 21, Rust 1.97.1, Android SDK 37, Build Tools 37.0.0, NDK 27.3.13750724.
+- Java 21, Rust 1.100.0, Android SDK 37, Build Tools 37.0.0, NDK 27.3.13750724.
 - Dauerhafte Docker-Volumes für Quellcode, Gradle, Cargo Registry, Cargo Git und
   Rust-Kompilate. ARM64 und Builds für alle Architekturen verwenden getrennte Standard-Caches.
 - Read-only-Zugriff auf lokale Quellen; gebaut werden ausschließlich Git-Commits.
@@ -166,14 +166,17 @@ den Build mit der benötigten Image-Referenz. Den Inhalt von
 Das Builder-Image wird automatisch neu gebaut. Bestehende Caches bleiben erhalten.
 Rust-/Gradle-Lockfiles aus dem gewählten App-Commit bleiben maßgeblich.
 
-## Automatische APKs mit GitHub Actions
+## APKs mit GitHub Actions (nur auf Knopfdruck)
 
-### Manuell starten
+APK-Builds laufen nie automatisch, auch nicht bei Pushes auf `main`. Sie
+starten nur, wenn ein Workflow per **Run workflow** angestoßen wird.
 
-Im Builder-Repository **Actions → Android APK bauen → Run workflow** öffnen.
-Den Builder-Branch auf `main` lassen und im Feld `source_ref` den App-Branch
-`android-pause-vpn`, einen Tag oder einen exakten Commit eintragen. Danach
-**Run workflow** klicken. Nach erfolgreichem Lauf die signierte APK unter
+### Im Builder-Repository starten
+
+Im Builder-Repository **Actions → Android APK bauen → Run workflow** öffnen. Den
+Builder-Branch auf `main` lassen. Das Feld `source_ref` steht auf dem App-Branch
+`main`; alternativ einen anderen Branch, Tag oder exakten Commit eintragen.
+Danach **Run workflow** klicken. Nach erfolgreichem Lauf die signierte APK unter
 **Artifacts → MullvadVPN-arm64-…** herunterladen.
 
 Direktlink: [Android APK bauen](https://github.com/zerox80/mullvad-android-builder/actions/workflows/build-apk.yml).
@@ -181,23 +184,25 @@ Direktlink: [Android APK bauen](https://github.com/zerox80/mullvad-android-build
 Per GitHub CLI:
 
 ```bash
-gh workflow run build-apk.yml --repo zerox80/mullvad-android-builder --ref main -f source_ref=android-pause-vpn
+gh workflow run build-apk.yml --repo zerox80/mullvad-android-builder --ref main -f source_ref=main
 ```
 
 Für den manuellen Workflow sind die beiden Release-Signing-Secrets auch im
 Builder-Repository eingerichtet. Er braucht dort keinen zusätzlichen SSH-Key.
 Er nutzt zwei Worker und 3 GiB Gradle-Heap für kleinere private GitHub-Runner.
 
-### Automatisch bei neuen App-Commits
+### Im App-Repository starten
 
 Der Workflow `examples/android-pause-apk.yml` gehört in das App-Repository unter
-`.github/workflows/`. Bei jedem Push auf `android-pause-vpn` baut er genau den
-auslösenden Commit auf einem GitHub-Runner. Der private Builder wird über einen
-eigenen read-only SSH-Deploy-Key ausgecheckt. Gradle-/Rust-Caches werden zwischen
-Läufen wiederhergestellt. Nach erfolgreichem Build wird die APK getrennt signiert
-und für 14 Tage als Workflow-Artefakt bereitgestellt, zusammen mit Prüfsummen,
-Build-Log, Commit und Zertifikat-Fingerprint. Der Rechner und das Handy müssen
-dafür nicht eingeschaltet sein.
+`.github/workflows/`. Dort **Actions → Android - Signed pause VPN APK → Run
+workflow** öffnen und den Branch wählen (Standard: `main`). Er baut den
+aktuellen Commit dieses Branches auf einem GitHub-Runner; ein Push startet ihn
+nicht. Der private Builder wird über einen eigenen read-only SSH-Deploy-Key
+ausgecheckt. Gradle-/Rust-Caches werden zwischen Läufen wiederhergestellt. Nach
+erfolgreichem Build wird die APK getrennt signiert und für 14 Tage als
+Workflow-Artefakt bereitgestellt, zusammen mit Prüfsummen, Build-Log, Commit und
+Zertifikat-Fingerprint. Der Rechner und das Handy müssen dafür nicht
+eingeschaltet sein.
 
 Erforderliche Actions Secrets im **App-Repository**:
 
@@ -228,8 +233,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 Im Builder-Repository führt GitHub Actions bei jedem Push diese Tests und eine
-Syntaxprüfung der PowerShell-Skripte aus. Der vollständige automatische APK-Build
-wird vom separaten Workflow im App-Repository ausgelöst.
+Syntaxprüfung der PowerShell-Skripte aus (nur Prüfungen, kein APK-Build). APKs
+werden ausschließlich manuell über die oben beschriebenen Workflows gebaut.
 
 Grundlagen: [Docker-Volumes](https://docs.docker.com/engine/storage/volumes/),
 [festgelegte Basis-Images](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions).

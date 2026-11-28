@@ -248,7 +248,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["build", "check", "doctor", "sign"])
     parser.add_argument("--repo", default="https://github.com/zerox80/mullvadvpn-app.git")
-    parser.add_argument("--ref", default="android-pause-vpn")
+    parser.add_argument("--ref", default="main")
     parser.add_argument("--arch", choices=ARCHITECTURES, default="arm64")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--workers", type=int, choices=range(1, 33), default=4)

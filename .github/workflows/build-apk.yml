@@ -5,7 +5,7 @@ on:
       source_ref:
         description: App-Branch, Tag oder Commit
         required: true
-        default: android-pause-vpn
+        default: main
         type: string
 permissions:
   contents: read

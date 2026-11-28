@@ -1,7 +1,7 @@
 name: Android - Signed pause VPN APK
+# Builds only when started manually: Actions -> this workflow -> Run workflow.
+# The selected branch (default: main) is built.
 on:
-  push:
-    branches: [android-pause-vpn]
   workflow_dispatch:
 permissions:
   contents: read
