@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=ghcr.io/mullvad/mullvadvpn-app-build-android@sha256:a4085bc5e3efd16a48bd252b13977562f0bfdf2d8bb2d18580dfc97f9f6deffc
+ARG BASE_IMAGE=ghcr.io/mullvad/mullvadvpn-app-build-android@sha256:4ab5fbdbca3f5ff07bb177fa30346a1aa0765ecd26693bdf810c1aa10998fb7a
 FROM ${BASE_IMAGE}
 ARG BASE_IMAGE
 LABEL org.opencontainers.image.source="https://github.com/zerox80/mullvad-android-builder" \
